@@ -9,7 +9,7 @@ final class CallTests: XCTestCase {
     private var remembered: [String] = []
     private var finished: (seconds: Int, lines: [TranscriptLine])?
 
-    private func call(_ scenario: String, preference: ModelPreference = .automatic, key: String = "test",
+    private func dial(_ scenario: String, preference: ModelPreference = .automatic, key: String = "test",
                       limits: CallController.Limits? = nil) -> CallController {
         audio = FakeAudio()
         var chosen = limits ?? CallController.Limits()
@@ -25,7 +25,7 @@ final class CallTests: XCTestCase {
         return call
     }
 
-    private func wait(_ seconds: Double = 10, _ what: String, line: UInt = #line, until condition: () -> Bool) async {
+    private func expect(_ seconds: Double = 10, _ what: String, line: UInt = #line, until condition: () -> Bool) async {
         let end = Date().addingTimeInterval(seconds)
         while Date() < end {
             if condition() { return }
@@ -34,7 +34,7 @@ final class CallTests: XCTestCase {
         XCTFail("Nicht eingetreten: \(what)\n\(Diagnostics.shared.text)", line: line)
     }
 
-    private func report(_ scenario: String) async throws -> [String: Any] {
+    private func fetchReport(_ scenario: String) async throws -> [String: Any] {
         let (data, _) = try await URLSession.shared.data(from: URL(string: "http://localhost:8766/\(scenario)")!)
         let report = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(report["schemaErrors"] as? [String], [], "Abweichung vom offiziellen Google-Schema")
@@ -42,14 +42,14 @@ final class CallTests: XCTestCase {
     }
 
     func testNormalesGespraech() async throws {
-        let call = call("normal", preference: .live1Only)
+        let call = dial("normal", preference: .live1Only)
         XCTAssertEqual(call.phase, .connecting)
-        await wait("verbunden") { call.phase == .active }
-        await wait("KI spricht") { call.isSpeaking }
-        await wait("Mitlesen") { call.caption.contains("Hallo Jens") }
-        await wait("KI hört zu") { !call.isSpeaking }
-        await wait("Erinnerung") { self.remembered == ["Jens trinkt morgens gern Kaffee."] }
-        await wait("zweite Antwort") { call.caption.contains("Kaffee") }
+        await expect("verbunden") { call.phase == .active }
+        await expect("KI spricht") { call.isSpeaking }
+        await expect("Mitlesen") { call.caption.contains("Hallo Jens") }
+        await expect("KI hört zu") { !call.isSpeaking }
+        await expect("Erinnerung") { self.remembered == ["Jens trinkt morgens gern Kaffee."] }
+        await expect("zweite Antwort") { call.caption.contains("Kaffee") }
         call.toggleMute()
         try await Task.sleep(for: .seconds(1))
         call.hangUp()
@@ -58,7 +58,7 @@ final class CallTests: XCTestCase {
         XCTAssertEqual(finished?.lines.map(\.speaker), [.model, .user, .model])
         try await Task.sleep(for: .seconds(1))
 
-        let report = try await report("normal")
+        let report = try await fetchReport("normal")
         XCTAssertEqual(report["key"] as? String, "test")
         XCTAssertEqual(report["completed"] as? Int, 1)
         XCTAssertEqual(report["badSize"] as? Int, 0)
@@ -73,118 +73,118 @@ final class CallTests: XCTestCase {
     }
 
     func testLive1LaesstSichUnterbrechen() async {
-        let call = call("unterbrechen", preference: .live1Only)
-        await wait("KI spricht") { call.isSpeaking }
-        await wait(2, "Rest verworfen") { self.audio.flushes > 0 && !call.isSpeaking }
+        let call = dial("unterbrechen", preference: .live1Only)
+        await expect("KI spricht") { call.isSpeaking }
+        await expect(2, "Rest verworfen") { self.audio.flushes > 0 && !call.isSpeaking }
         XCTAssertLessThan(audio.playedLoudFrames, 120, "Von 4 s Sprache darf nur der Anfang zu hören sein")
         call.hangUp()
     }
 
     func testDuplexLaesstSichUnterbrechen() async {
-        let call = call("duplexunterbrechen", preference: .duplexOnly)
-        await wait("KI spricht") { call.isSpeaking }
-        await wait(3, "KI verstummt") { !call.isSpeaking }
+        let call = dial("duplexunterbrechen", preference: .duplexOnly)
+        await expect("KI spricht") { call.isSpeaking }
+        await expect(3, "KI verstummt") { !call.isSpeaking }
         XCTAssertLessThan(audio.playedLoudFrames, 140, "Von 4 s Sprache darf nur der Anfang zu hören sein")
         call.hangUp()
     }
 
     func testDuplexRedetBeiZustimmungWeiter() async {
-        let call = call("weiterreden", preference: .duplexOnly)
-        await wait("KI spricht") { call.isSpeaking }
-        await wait(6, "KI fertig") { !call.isSpeaking }
+        let call = dial("weiterreden", preference: .duplexOnly)
+        await expect("KI spricht") { call.isSpeaking }
+        await expect(6, "KI fertig") { !call.isSpeaking }
         XCTAssertGreaterThan(audio.playedLoudFrames, 165, "Alle 3,5 s müssen zu hören sein")
         call.hangUp()
     }
 
     func testKILegtNachVerabschiedungAuf() async throws {
-        let call = call("tschuess")
-        await wait("aufgelegt") { call.phase == .ended(.aiHungUp) }
+        let call = dial("tschuess")
+        await expect("aufgelegt") { call.phase == .ended(.aiHungUp) }
         XCTAssertGreaterThan(audio.playedLoudFrames, 45, "Der Abschied wird noch ganz ausgesprochen")
         XCTAssertFalse(audio.isRunning)
         try await Task.sleep(for: .seconds(1))
-        _ = try await report("tschuess")
+        _ = try await fetchReport("tschuess")
     }
 
     func testNeuverbindenAufWunschVonGoogle() async throws {
-        let call = call("neuverbinden")
-        await wait("getrennt") { call.phase == .reconnecting }
-        await wait("wieder da") { call.phase == .active && call.caption.contains("wieder") }
+        let call = dial("neuverbinden")
+        await expect("getrennt") { call.phase == .reconnecting }
+        await expect("wieder da") { call.phase == .active && call.caption.contains("wieder") }
         call.hangUp()
-        let report = try await report("neuverbinden")
+        let report = try await fetchReport("neuverbinden")
         XCTAssertEqual(report["connects"] as? [String], ["int_test"])
         XCTAssertEqual((report["creates"] as? [Any])?.count, 1, "Neu verbinden darf kein zweites Gespräch verbrauchen")
         XCTAssertEqual(quota.remaining(.duplexOnly, now: Date()), 4)
     }
 
     func testVerbindungsabrissWirdRepariert() async throws {
-        let call = call("abriss")
-        await wait("getrennt") { call.phase == .reconnecting }
-        await wait("wieder da") { call.phase == .active && call.caption.contains("wieder") }
+        let call = dial("abriss")
+        await expect("getrennt") { call.phase == .reconnecting }
+        await expect("wieder da") { call.phase == .active && call.caption.contains("wieder") }
         call.hangUp()
     }
 
     func testDauerhafterAbrissEndetVerstaendlich() async {
-        let call = call("tot")
-        await wait(15, "Ende") { call.phase == .ended(.problem(.connectionLost)) }
+        let call = dial("tot")
+        await expect(15, "Ende") { call.phase == .ended(.problem(.connectionLost)) }
         XCTAssertFalse(audio.isRunning)
         XCTAssertNotNil(finished)
     }
 
     func testDuplexKontingentLeerWechseltZuLive1() async throws {
-        let call = call("duplexvoll")
-        await wait("verbunden") { call.phase == .active }
+        let call = dial("duplexvoll")
+        await expect("verbunden") { call.phase == .active }
         XCTAssertEqual(call.model, .live1)
         XCTAssertEqual(quota.remaining(.duplexOnly, now: Date()), 0)
         call.hangUp()
-        let report = try await report("duplexvoll")
+        let report = try await fetchReport("duplexvoll")
         XCTAssertEqual((report["creates"] as? [[String: Any]])?.compactMap { $0["model"] as? String },
                        ["gemini-live-duplex-1", "gemini-live-1"])
     }
 
     func testAllesAufgebrauchtStoppt() async throws {
-        let first = call("allesvoll")
-        await wait("gestoppt") { first.phase == .ended(.problem(.dayLimit)) }
+        let first = dial("allesvoll")
+        await expect("gestoppt") { first.phase == .ended(.problem(.dayLimit)) }
         XCTAssertFalse(audio.isRunning)
         XCTAssertEqual(quota.remaining(.automatic, now: Date()), 0)
         // Ein weiterer Versuch darf Google gar nicht erst erreichen.
-        let second = call("allesvoll")
-        await wait("gestoppt") { second.phase == .ended(.problem(.dayLimit)) }
-        let report = try await report("allesvoll")
+        let second = dial("allesvoll")
+        await expect("gestoppt") { second.phase == .ended(.problem(.dayLimit)) }
+        let report = try await fetchReport("allesvoll")
         XCTAssertEqual((report["creates"] as? [Any])?.count, 2)
     }
 
     func testLimitMittenImGespraechStopptOhneNeuenVersuch() async throws {
-        let call = call("limitmittendrin")
-        await wait("gestoppt") { call.phase == .ended(.problem(.dayLimit)) }
+        let call = dial("limitmittendrin")
+        await expect("gestoppt") { call.phase == .ended(.problem(.dayLimit)) }
         try await Task.sleep(for: .seconds(1))
-        let report = try await report("limitmittendrin")
+        let report = try await fetchReport("limitmittendrin")
         XCTAssertEqual((report["creates"] as? [Any])?.count, 1)
         XCTAssertEqual(report["connects"] as? [String], [])
     }
 
     func testBezahlpflichtigesModellStoppt() async {
-        let call = call("bezahlt")
-        await wait("gestoppt") { call.phase == .ended(.problem(.notFree)) }
+        let call = dial("bezahlt")
+        await expect("gestoppt") { call.phase == .ended(.problem(.notFree)) }
     }
 
     func testUnbekannteStimmeNimmtStandard() async throws {
-        let call = call("stimme")
-        await wait("verbunden") { call.phase == .active }
+        let call = dial("stimme")
+        await expect("verbunden") { call.phase == .active }
         call.hangUp()
-        let report = try await report("stimme")
+        let report = try await fetchReport("stimme")
         XCTAssertEqual((report["creates"] as? [Any])?.count, 2)
     }
 
     func testFalscherSchluessel() async {
-        let call = call("normal", key: "falsch")
-        await wait("gemeldet") { call.phase == .ended(.problem(.invalidKey)) }
+        let call = dial("normal", key: "falsch")
+        await expect("gemeldet") { call.phase == .ended(.problem(.invalidKey)) }
     }
 
     func testKeineAntwortLaeuftNichtEwig() async {
         var limits = CallController.Limits()
         limits.connectTimeout = 1
-        let call = call("stumm", limits: limits)
-        await wait(5, "Zeitüberschreitung") { call.phase == .ended(.problem(.offline)) }
+        let call = dial("stumm", limits: limits)
+        await expect(5, "Zeitüberschreitung") { call.phase == .ended(.problem(.offline)) }
         XCTAssertFalse(audio.isRunning)
     }
 
@@ -192,13 +192,13 @@ final class CallTests: XCTestCase {
         var limits = CallController.Limits()
         limits.askAfterSilence = 1
         limits.hangUpAfterSilence = 2
-        let call = call("neutral", limits: limits)
-        await wait("fragt nach") { call.asksIfStillThere }
-        await wait("legt auf") { call.phase == .ended(.silence) }
+        let call = dial("neutral", limits: limits)
+        await expect("fragt nach") { call.asksIfStillThere }
+        await expect("legt auf") { call.phase == .ended(.silence) }
     }
 
     func testSofortWiederAuflegen() async throws {
-        let call = call("neutral")
+        let call = dial("neutral")
         call.hangUp()
         XCTAssertEqual(call.phase, .ended(.userHungUp))
         try await Task.sleep(for: .seconds(1))
