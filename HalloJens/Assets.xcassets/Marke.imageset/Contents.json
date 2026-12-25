@@ -1,0 +1,24 @@
+{
+  "images": [
+    {
+      "idiom": "universal",
+      "filename": "marke.png",
+      "scale": "3x"
+    },
+    {
+      "idiom": "universal",
+      "scale": "1x"
+    },
+    {
+      "idiom": "universal",
+      "scale": "2x"
+    }
+  ],
+  "properties": {
+    "template-rendering-intent": "template"
+  },
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

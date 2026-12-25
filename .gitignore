@@ -1,0 +1,5 @@
+*.xcodeproj
+HalloJens/Info.plist
+build/
+.DS_Store
+__pycache__/

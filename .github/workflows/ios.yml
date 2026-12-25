@@ -1,0 +1,47 @@
+name: HalloJens bauen und testen
+# Baut die unsignierte IPA und prüft die App im iPhone-Simulator gegen einen nachgestellten Google-Server.
+# Ergebnis: unter „Artifacts“ dieses Laufs und im Branch „ergebnis“.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios
+  cancel-in-progress: true
+jobs:
+  ios:
+    name: IPA und Tests
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vorbereiten
+        run: |
+          xcodebuild -version
+          which xcodegen || brew install xcodegen
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" -q install google-genai==3.12.0 websockets
+          mkdir -p "$RUNNER_TEMP/ergebnis"
+          xcodegen generate
+      - name: IPA bauen (unsigniert)
+        run: bash .github/ipa.sh
+      - name: Testen
+        run: bash .github/testen.sh
+      - name: Ergebnisse ablegen
+        if: always()
+        env:
+          T: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/ergebnis"
+          echo "$GITHUB_SHA ${{ job.status }}" > STAND
+          git init -q -b ergebnis . && git add -A
+          git -c user.name=CI -c user.email=ci@users.noreply.github.com commit -qm "Ergebnis zu $GITHUB_SHA"
+          git push -qf "https://x-access-token:$T@github.com/$GITHUB_REPOSITORY" ergebnis
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: HalloJens
+          path: ${{ runner.temp }}/ergebnis/HalloJens.ipa
+          if-no-files-found: ignore

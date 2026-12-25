@@ -1,0 +1,69 @@
+name: HalloJens
+options:
+  bundleIdPrefix: de.saager
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: de
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  HalloJens:
+    type: application
+    platform: iOS
+    sources: [HalloJens]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.saager.hallojens
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: HalloJens/Info.plist
+      properties:
+        CFBundleDisplayName: HalloJens
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.lifestyle
+        ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: Damit du sprechen kannst. Das Mikrofon ist nur während eines Gesprächs an.
+        UIBackgroundModes: [audio]
+        UILaunchScreen:
+          UIColorName: Start
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  HalloJensTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{target: HalloJens}]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+  HalloJensUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{target: HalloJens}]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  HalloJens:
+    build:
+      targets:
+        HalloJens: all
+        HalloJensTests: [test]
+        HalloJensUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [HalloJensTests, HalloJensUITests]
+    archive:
+      config: Release
