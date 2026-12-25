@@ -22,6 +22,11 @@ xcodebuild test-without-building -project HalloJens.xcodeproj -scheme HalloJens 
   -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180 > "$RUNNER_TEMP/tests.log" 2>&1
 stand=$?
 grep -E "error:|Test Case.*(passed|failed|skipped)|skipped|HJ-TON|Executed|\*\* |Nicht eingetreten|^[0-9:.]+  " "$RUNNER_TEMP/tests.log" | sed "s#$GITHUB_WORKSPACE/##" | tee "$E/tests.txt" | tail -80
+# Folgt die App dem Dunkelmodus des iPhones?
+APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/HalloJens.app"
+xcrun simctl install "$ID" "$APP"; xcrun simctl ui "$ID" appearance dark
+xcrun simctl launch "$ID" de.saager.hallojens -HJReset -HJPrepared -HJTestServer ws://localhost:8765/ui > /dev/null; sleep 12
+mkdir -p "$E/bilder"; xcrun simctl io "$ID" screenshot "$E/bilder/21-system-dunkel.png" > /dev/null 2>&1
 xcrun xcresulttool export attachments --path "$RUNNER_TEMP/tests.xcresult" --output-path "$RUNNER_TEMP/bilder" > /dev/null 2>&1
 mkdir -p "$E/bilder"
 python3 - "$RUNNER_TEMP/bilder" "$E/bilder" <<'P'

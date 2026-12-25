@@ -246,6 +246,8 @@ final class PhoneAudio: NSObject, CallAudio, @unchecked Sendable {
             self.waitingSince = nil
             self.player?.stop()
             if self.engine?.isRunning == true { self.player?.play() }
+            self.levels.voice = 0
+            self.setSpeaking(false)
         }
     }
 

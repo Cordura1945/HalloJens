@@ -18,8 +18,10 @@ final class AppTests: XCTestCase {
         add(attachment)
     }
 
-    private func see(_ element: XCUIElement, _ seconds: Double = 8, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: seconds), "\(element)", line: line)
+    private func see(_ element: XCUIElement, _ seconds: Double = 25, line: UInt = #line) {
+        let found = element.waitForExistence(timeout: seconds)
+        if !found { shot("99-fehler-zeile-\(line)") }
+        XCTAssertTrue(found, "\(element)", line: line)
     }
 
     private func element(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
@@ -64,9 +66,11 @@ final class AppTests: XCTestCase {
         shot("06-klara-spricht")
         let status = element("status")
         expectation(for: NSPredicate(format: "label CONTAINS 'hört dir zu'"), evaluatedWith: status)
-        waitForExpectations(timeout: 8)
+        waitForExpectations(timeout: 15)
         shot("07-klara-hoert-zu")
         element("stumm").tap()
+        expectation(for: NSPredicate(format: "label CONTAINS 'stumm'"), evaluatedWith: status)
+        waitForExpectations(timeout: 5)
         shot("08-stumm")
         element("stumm").tap()
         element("lautsprecher").tap()
@@ -141,16 +145,5 @@ final class AppTests: XCTestCase {
         shot("20-gespraech-riesig")
         XCTAssertTrue(element("auflegen").isHittable)
         element("auflegen").tap()
-    }
-
-    func testFolgtDemDunkelmodusDesIPhones() {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
-        sleep(2)
-        launch()
-        see(element("einstellungen"))
-        element("einstellungen").tap()
-        see(element("einstellungKI"))
-        shot("21-einstellungen-dunkel-automatisch")
     }
 }

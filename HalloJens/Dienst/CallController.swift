@@ -230,6 +230,8 @@ final class CallController {
         case .created(let id):
             log.log("Gespräch angelegt")
             interactionID = id
+            // Ein noch laufender Freiton soll nicht als Stimme der KI erscheinen.
+            audio.flush()
             becomeActive()
             if model?.acceptsText == true, let setup {
                 socket?.send(ClientMessage.text(Persona.greetingCue(userName: setup.userName)))
@@ -249,6 +251,7 @@ final class CallController {
         case .transcriptEnd(let id):
             builder.end(id)
         case .interrupted:
+            log.log("Unterbrochen")
             audio.flush()
         case .toolCall(let id, let name, let arguments):
             runTool(id: id, name: name, arguments: arguments)

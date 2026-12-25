@@ -12,6 +12,7 @@ import pydantic
 from google.genai._gaos.types.interactions.clientevent import ClientEvent
 from google.genai._gaos.types.interactions.serverevent import ServerEvent
 from websockets.asyncio.server import serve
+from websockets.exceptions import ConnectionClosed
 
 CLIENT = pydantic.TypeAdapter(ClientEvent)
 SERVER = pydantic.TypeAdapter(ServerEvent)
@@ -85,6 +86,13 @@ class Call:
 
 async def script(call, first):
     """Der Gesprächsablauf je Szenario."""
+    try:
+        await steps(call, first)
+    except ConnectionClosed:
+        pass  # Die App hat aufgelegt.
+
+
+async def steps(call, first):
     name, model = call.name, first.get("model")
     if name == "normal" or name == "ui":
         await call.say("Hallo Jens, schön, dass du anrufst! Wie geht es dir heute?", 2.0)

@@ -98,6 +98,7 @@ private struct CallDetailView: View {
                 app.store.deleteCall(call.id)
                 dismiss()
             }
+            .tint(Theme.hangUp)
         }
     }
 }

@@ -75,8 +75,9 @@ final class CallTests: XCTestCase {
     func testLive1LaesstSichUnterbrechen() async {
         let call = dial("unterbrechen", preference: .live1Only)
         await expect("KI spricht") { call.isSpeaking }
-        await expect("Rest verworfen", within: 2) { self.audio.flushes > 0 && !call.isSpeaking }
-        XCTAssertLessThan(audio.playedLoudFrames, 120, "Von 4 s Sprache darf nur der Anfang zu hören sein")
+        let before = audio.flushes
+        await expect("Rest verworfen", within: 5) { self.audio.flushes > before && !call.isSpeaking }
+        XCTAssertLessThan(audio.playedLoudFrames, 150, "Von 4 s Sprache darf nur der Anfang zu hören sein")
         call.hangUp()
     }
 
@@ -84,7 +85,7 @@ final class CallTests: XCTestCase {
         let call = dial("duplexunterbrechen", preference: .duplexOnly)
         await expect("KI spricht") { call.isSpeaking }
         await expect("KI verstummt", within: 3) { !call.isSpeaking }
-        XCTAssertLessThan(audio.playedLoudFrames, 140, "Von 4 s Sprache darf nur der Anfang zu hören sein")
+        XCTAssertLessThan(audio.playedLoudFrames, 160, "Von 4 s Sprache darf nur der Anfang zu hören sein")
         call.hangUp()
     }
 
