@@ -14,7 +14,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ios
+  group: ios-${{ inputs.rechner || 'macos-26' }}
   cancel-in-progress: true
 jobs:
   ios:
