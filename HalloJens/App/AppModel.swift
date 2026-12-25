@@ -43,6 +43,7 @@ final class AppModel {
             store.deleteAllCalls()
             store.deleteAllMemories()
         }
+        if TestMode.isDark { settings.appearance = .dark }
         if TestMode.isPrepared {
             settings.isSetUp = true
             settings.keepsHistory = true

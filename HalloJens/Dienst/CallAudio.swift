@@ -46,6 +46,8 @@ protocol CallAudio: AnyObject {
     var onSpeaking: ((Bool) -> Void)? { get set }
     var onRoute: ((AudioRoute) -> Void)? { get set }
     var onInterruption: ((Bool) -> Void)? { get set }
+    /// Das Mikrofon bleibt auch nach mehreren Neustarts tot.
+    var onFailure: (() -> Void)? { get set }
 
     func start() async throws
     func stop()
@@ -68,6 +70,7 @@ final class PhoneAudio: NSObject, CallAudio, @unchecked Sendable {
     var onSpeaking: ((Bool) -> Void)?
     var onRoute: ((AudioRoute) -> Void)?
     var onInterruption: ((Bool) -> Void)?
+    var onFailure: (() -> Void)?
 
     /// Alles außer dem Mikrofon-Rückruf läuft auf dieser Warteschlange.
     private let queue = DispatchQueue(label: "HalloJens.Ton", qos: .userInteractive)
@@ -87,8 +90,17 @@ final class PhoneAudio: NSObject, CallAudio, @unchecked Sendable {
     private var speakerOn = true
     private var rebuild: DispatchWorkItem?
 
+    private var micRestarts = 0
+    /// Nach so vielen Sekunden ohne Mikrofonsignal wird der Ton neu gestartet.
+    private static let micPatience: TimeInterval = 3
+
     private let muteLock = NSLock()
     private var mutedValue = false
+    private var lastMicValue: TimeInterval = 0
+    private var lastMic: TimeInterval {
+        get { muteLock.lock(); defer { muteLock.unlock() }; return lastMicValue }
+        set { muteLock.lock(); lastMicValue = newValue; muteLock.unlock() }
+    }
     private var muted: Bool {
         get { muteLock.lock(); defer { muteLock.unlock() }; return mutedValue }
         set { muteLock.lock(); mutedValue = newValue; muteLock.unlock() }
@@ -120,6 +132,7 @@ final class PhoneAudio: NSObject, CallAudio, @unchecked Sendable {
         guard !running else { return }
         running = true
         interrupted = false
+        micRestarts = 0
         try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetoothHFP])
         try? session.setPreferredIOBufferDuration(0.02)
         try session.setActive(true)
@@ -174,6 +187,7 @@ final class PhoneAudio: NSObject, CallAudio, @unchecked Sendable {
         engine.prepare()
         try engine.start()
         player.play()
+        lastMic = now
         self.engine = engine
         self.player = player
     }
@@ -194,6 +208,7 @@ final class PhoneAudio: NSObject, CallAudio, @unchecked Sendable {
 
     private func handleMic(_ buffer: AVAudioPCMBuffer, _ converter: MicConverter) {
         let isMuted = muted
+        lastMic = now
         if let channel = buffer.floatChannelData?[0], buffer.stride == 1 {
             let level = AudioMath.level(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
             levels.mic = isMuted ? 0 : level
@@ -249,6 +264,15 @@ final class PhoneAudio: NSObject, CallAudio, @unchecked Sendable {
     /// Hält immer etwa 120 ms Vorsprung im Abspieler, der Rest bleibt verwerfbar im eigenen Puffer.
     private func tick() {
         guard let player, let engine, engine.isRunning, !interrupted else { return }
+        if now - lastMic > Self.micPatience {
+            lastMic = now
+            micRestarts += 1
+            guard micRestarts <= 3 else {
+                DispatchQueue.main.async { self.onFailure?() }
+                return
+            }
+            return scheduleRebuild(attempt: 1)
+        }
         if scheduled == 0, !buffer.isEmpty, buffer.count < 5 {
             // Kurz sammeln, damit der Satzanfang nicht stottert.
             if waitingSince == nil { waitingSince = now }

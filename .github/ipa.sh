@@ -10,7 +10,7 @@ grep -E "error:|warning:|\*\* " "$RUNNER_TEMP/ipa.log" | sed "s#$GITHUB_WORKSPAC
 [ $stand = 0 ] || exit 1
 APP="$A/Products/Applications/HalloJens.app"
 # Nichts aus der Testfassung und kein Schlüssel darf in der Auslieferung stecken.
-if strings - "$APP/HalloJens" | grep -E "HJTestServer|HJPrepared|testschluessel|AIza[0-9A-Za-z_-]{30}"; then echo "Testreste oder Schlüssel in der IPA"; exit 1; fi
+if strings - "$APP/HalloJens" | grep -E "HJTestServer|HJPrepared|HJDark|testschluessel|AIza[0-9A-Za-z_-]{30}"; then echo "Testreste oder Schlüssel in der IPA"; exit 1; fi
 mkdir -p "$RUNNER_TEMP/p/Payload" && cp -R "$APP" "$RUNNER_TEMP/p/Payload/"
 (cd "$RUNNER_TEMP/p" && zip -qry -9 "$E/HalloJens.ipa" Payload)
 { plutil -p "$APP/Info.plist"; lipo -info "$APP/HalloJens"; find "$APP" -type f | sed "s#$APP/##"; ls -l "$E/HalloJens.ipa"; shasum -a 256 "$E/HalloJens.ipa" | cut -d' ' -f1; } > "$E/paket.txt"

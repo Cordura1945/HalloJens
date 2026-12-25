@@ -9,6 +9,7 @@ enum TestMode {
     }
     static var isActive: Bool { server != nil }
     static var shouldReset: Bool { ProcessInfo.processInfo.arguments.contains("-HJReset") }
+    static var isDark: Bool { ProcessInfo.processInfo.arguments.contains("-HJDark") }
     static var isPrepared: Bool { ProcessInfo.processInfo.arguments.contains("-HJPrepared") }
 }
 
@@ -19,6 +20,7 @@ final class FakeAudio: CallAudio, @unchecked Sendable {
     var onSpeaking: ((Bool) -> Void)?
     var onRoute: ((AudioRoute) -> Void)?
     var onInterruption: ((Bool) -> Void)?
+    var onFailure: (() -> Void)?
 
     private var buffer = PlaybackBuffer()
     private var timer: Timer?

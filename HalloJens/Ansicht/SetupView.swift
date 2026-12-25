@@ -155,7 +155,7 @@ struct KeyEntry: View {
                     .foregroundStyle(Theme.call)
                     .accessibilityIdentifier("schluesselDa")
             }
-            HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
                 SecureField(app.hasKey ? "Neuer Schlüssel" : "Schlüssel", text: $text)
                     .font(.hj(.title3))
                     .textContentType(.none)
@@ -174,9 +174,10 @@ struct KeyEntry: View {
                         check()
                     }
                 }
-                .labelStyle(.iconOnly)
+                .labelStyle(.titleAndIcon)
                 .buttonBorderShape(.roundedRectangle(radius: 14))
-                .tint(Theme.softInk)
+                .controlSize(.large)
+                .tint(Theme.call)
                 .accessibilityLabel("Schlüssel einfügen")
             }
             Button(checking ? "Wird geprüft …" : "Prüfen und speichern", action: check)

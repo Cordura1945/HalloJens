@@ -33,7 +33,9 @@ final class CallController {
     }
 
     private(set) var phase: Phase = .idle
-    private(set) var isSpeaking = false
+    /// Die KI ist gerade zu hören. Der Freiton beim Wählen zählt nicht.
+    var isSpeaking: Bool { hearsOutput && startedAt != nil }
+    private var hearsOutput = false
     private(set) var isMuted = false
     private(set) var isOnHold = false
     private(set) var asksIfStillThere = false
@@ -89,6 +91,12 @@ final class CallController {
         audio.onMic = { [weak self] data in MainActor.assumeIsolated { self?.sendMic(data) } }
         audio.onSpeaking = { [weak self] value in MainActor.assumeIsolated { self?.speakingChanged(value) } }
         audio.onRoute = { [weak self] value in MainActor.assumeIsolated { self?.route = value } }
+        audio.onFailure = { [weak self] in
+            MainActor.assumeIsolated {
+                self?.log.log("Mikrofon liefert nichts")
+                self?.end(.problem(.audio))
+            }
+        }
         audio.onInterruption = { [weak self] value in MainActor.assumeIsolated { self?.holdChanged(value) } }
     }
 
@@ -105,7 +113,7 @@ final class CallController {
         guard !isRunning else { return }
         self.setup = setup
         phase = .connecting
-        isSpeaking = false
+        hearsOutput = false
         isMuted = false
         isOnHold = false
         asksIfStillThere = false
@@ -372,7 +380,7 @@ final class CallController {
     }
 
     private func speakingChanged(_ value: Bool) {
-        isSpeaking = value && startedAt != nil
+        hearsOutput = value
         lastSpoke = Date()
         if isSpeaking { noteActivity() }
     }
@@ -456,7 +464,7 @@ final class CallController {
         audio.stop()
         heartbeat?.cancel()
         connectTimer?.cancel()
-        isSpeaking = false
+        hearsOutput = false
         asksIfStillThere = false
         UIApplication.shared.isIdleTimerDisabled = false
 

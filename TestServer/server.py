@@ -91,8 +91,8 @@ async def script(call, first):
         await asyncio.sleep(2.6)
         await call.say("Mir geht es gut, danke.", source="user")
         await call.send(event_type="function_call", call_id="c1", name="merken", arguments={"text": "Jens trinkt morgens gern Kaffee."})
-        await asyncio.sleep(0.4)
-        await call.say("Das freut mich sehr. Ich merke mir, dass du morgens gern Kaffee trinkst.", 6.0 if name == "ui" else 1.5)
+        await asyncio.sleep(9 if name == "ui" else 0.4)
+        await call.say("Das freut mich sehr. Ich merke mir, dass du morgens gern Kaffee trinkst.", 20.0 if name == "ui" else 1.5)
         await call.send(event_type="interaction.status_update", interaction_id="int_test", status="idle")
     elif name == "tschuess":
         await call.say("Tschüss Jens, bis bald!", 1.0)

@@ -46,7 +46,7 @@ struct OrbView: View {
         }
 
         // Körper mit weich bewegter Kante
-        let wobble = (0.012 + 0.05 * max(voice, mic * 0.7)) * calm
+        let wobble = (0.007 + 0.017 * max(voice, mic * 0.7)) * calm
         var body = Path()
         let steps = 120
         for step in 0...steps {

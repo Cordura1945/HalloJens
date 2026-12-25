@@ -72,7 +72,7 @@ final class AppTests: XCTestCase {
         element("lautsprecher").tap()
         XCTAssertTrue(app.staticTexts["Am Ohr"].waitForExistence(timeout: 3))
         expectation(for: NSPredicate(format: "label CONTAINS 'spricht'"), evaluatedWith: status)
-        waitForExpectations(timeout: 8)
+        waitForExpectations(timeout: 15)
         see(element("dauer"))
         element("auflegen").tap()
         see(element("anrufen"))
@@ -124,9 +124,7 @@ final class AppTests: XCTestCase {
     }
 
     func testDunkelUndRiesigeSchrift() {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
-        launch()
+        launch(extra: ["-HJDark"])
         see(element("anrufen"))
         shot("17-start-dunkel")
         element("anrufen").tap()
@@ -143,5 +141,16 @@ final class AppTests: XCTestCase {
         shot("20-gespraech-riesig")
         XCTAssertTrue(element("auflegen").isHittable)
         element("auflegen").tap()
+    }
+
+    func testFolgtDemDunkelmodusDesIPhones() {
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        sleep(2)
+        launch()
+        see(element("einstellungen"))
+        element("einstellungen").tap()
+        see(element("einstellungKI"))
+        shot("21-einstellungen-dunkel-automatisch")
     }
 }

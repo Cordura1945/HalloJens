@@ -126,6 +126,8 @@ struct CallView: View {
         }
         .frame(maxWidth: 480)
         .padding(.horizontal, 12)
+        // Sonst passen drei Beschriftungen nicht nebeneinander. Die Symbole sind ohnehin groß.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     private func roundButton(_ title: String, _ symbol: String, highlighted: Bool, action: @escaping () -> Void) -> some View {
