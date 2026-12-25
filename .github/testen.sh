@@ -6,9 +6,9 @@ for _ in $(seq 30); do grep -q bereit "$E/server.txt" && break; sleep 1; done
 # Nur für die Tests: Verbindung zum eigenen Rechner ohne Verschlüsselung erlauben. Die IPA ist schon gebaut.
 /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" HalloJens/Info.plist
 ID=$(xcrun simctl list devices available -j | python3 -c "
-import json,sys
+import json,re,sys
 d=json.load(sys.stdin)['devices']
-rt=sorted((k for k in d if 'iOS' in k and d[k]), key=lambda k:[int(x) for x in k.split('iOS-')[1].split('-')])[-1]
+rt=max((k for k in d if re.search(r'SimRuntime\.iOS-[0-9-]+\$',k) and d[k]), key=lambda k:[int(x) for x in k.split('iOS-')[1].split('-')])
 n={x['name']:x['udid'] for x in d[rt]}
 print(next((n[k] for k in ('iPhone 17','iPhone 18','iPhone 16') if k in n), next(v for k,v in n.items() if 'iPhone' in k)))")
 xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1

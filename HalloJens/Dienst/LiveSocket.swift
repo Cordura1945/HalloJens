@@ -18,13 +18,12 @@ final class LiveSocket {
     private var pingLoop: Task<Void, Never>?
     private var ended = false
 
-    static let endpoint = URL(string: "wss://generativelanguage.googleapis.com/v1beta/interactions/live")!
+    nonisolated static let endpoint = URL(string: "wss://generativelanguage.googleapis.com/v1beta/interactions/live")!
 
     init(url: URL = LiveSocket.endpoint, key: String) {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.waitsForConnectivity = false
         configuration.timeoutIntervalForRequest = 60
-        configuration.networkServiceType = .voip
         events = SocketEvents()
         session = URLSession(configuration: configuration, delegate: events, delegateQueue: nil)
         var request = URLRequest(url: url)
