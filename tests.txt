@@ -1,0 +1,58 @@
+Test Case '-[HalloJensTests.CallTests testAllesAufgebrauchtStoppt]' passed (0.613 seconds).
+Test Case '-[HalloJensTests.CallTests testBezahlpflichtigesModellStoppt]' passed (0.068 seconds).
+Test Case '-[HalloJensTests.CallTests testDauerhafterAbrissEndetVerstaendlich]' passed (1.148 seconds).
+Test Case '-[HalloJensTests.CallTests testDuplexKontingentLeerWechseltZuLive1]' passed (0.184 seconds).
+Test Case '-[HalloJensTests.CallTests testDuplexLaesstSichUnterbrechen]' passed (1.554 seconds).
+Test Case '-[HalloJensTests.CallTests testDuplexRedetBeiZustimmungWeiter]' passed (3.582 seconds).
+Test Case '-[HalloJensTests.CallTests testFalscherSchluessel]' passed (0.089 seconds).
+Test Case '-[HalloJensTests.CallTests testKeineAntwortLaeuftNichtEwig]' passed (1.017 seconds).
+Test Case '-[HalloJensTests.CallTests testKILegtNachVerabschiedungAuf]' passed (3.637 seconds).
+Test Case '-[HalloJensTests.CallTests testLimitMittenImGespraechStopptOhneNeuenVersuch]' passed (1.704 seconds).
+Test Case '-[HalloJensTests.CallTests testLive1LaesstSichUnterbrechen]' passed (0.912 seconds).
+Test Case '-[HalloJensTests.CallTests testNeuverbindenAufWunschVonGoogle]' passed (0.853 seconds).
+Test Case '-[HalloJensTests.CallTests testNormalesGespraech]' passed (5.340 seconds).
+Test Case '-[HalloJensTests.CallTests testSofortWiederAuflegen]' passed (1.022 seconds).
+Test Case '-[HalloJensTests.CallTests testUnbekannteStimmeNimmtStandard]' passed (0.068 seconds).
+Test Case '-[HalloJensTests.CallTests testVerbindungsabrissWirdRepariert]' passed (0.801 seconds).
+Test Case '-[HalloJensTests.CallTests testVergessenesGespraechFragtNachUndLegtAuf]' passed (2.102 seconds).
+	 Executed 17 tests, with 0 failures (0 unexpected) in 24.692 (24.710) seconds
+Test Case '-[HalloJensTests.MicTests testUmwandlung]' passed (0.198 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.198 (0.199) seconds
+Test Case '-[HalloJensTests.PersonaTests testAnweisungEnthaeltAllesWichtige]' passed (0.014 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+HJ-TON Mikrofonstücke: 0, Wiedergabe erkannt: true
+Test Case '-[HalloJensTests.PhoneAudioTests testStartenAbspielenStoppen]' passed (5.102 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.102 (5.102) seconds
+Test Case '-[HalloJensTests.PlaybackTests testDuplexGibtDasWortAb]' passed (0.017 seconds).
+Test Case '-[HalloJensTests.PlaybackTests testDuplexRedetBewusstWeiter]' passed (0.013 seconds).
+Test Case '-[HalloJensTests.PlaybackTests testLangesGespraechVerbrauchtKeinenWachsendenSpeicher]' passed (0.787 seconds).
+Test Case '-[HalloJensTests.PlaybackTests testLangeStilleWirdUebersprungenKurzeBleibt]' passed (0.043 seconds).
+Test Case '-[HalloJensTests.PlaybackTests testUngeradeStueckeGehenNichtVerloren]' passed (0.002 seconds).
+Test Case '-[HalloJensTests.PlaybackTests testUnterbrechungLeertSofort]' passed (0.009 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.872 (0.877) seconds
+Test Case '-[HalloJensTests.ProblemTests testEinordnung]' passed (0.001 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Case '-[HalloJensTests.ProtocolTests testDuplexLehntMinimalAb]' passed (0.001 seconds).
+Test Case '-[HalloJensTests.ProtocolTests testServerNachrichten]' passed (0.001 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Case '-[HalloJensTests.QuotaTests testFesteModellwahlWeichtNichtAus]' passed (0.001 seconds).
+Test Case '-[HalloJensTests.QuotaTests testNeuesKontingentUmMitternachtInKalifornien]' passed (0.001 seconds).
+Test Case '-[HalloJensTests.QuotaTests testWechseltNachFuenfDuplexGespraechenUndStopptDanach]' passed (0.001 seconds).
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.003 (0.015) seconds
+Test Case '-[HalloJensTests.StorageTests testSchluesselbund]' passed (0.009 seconds).
+Test Case '-[HalloJensTests.StorageTests testVerlaufUndErinnerungenUeberlebenNeustartUndSindLoeschbar]' passed (0.012 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.021 (0.023) seconds
+Test Case '-[HalloJensTests.TranscriptTests testGleichzeitigesSprechen]' passed (0.001 seconds).
+Test Case '-[HalloJensTests.TranscriptTests testMitlesenWirdAmWortGekuerzt]' passed (0.001 seconds).
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.002 (0.004) seconds
+	 Executed 36 tests, with 0 failures (0 unexpected) in 30.907 (30.954) seconds
+	 Executed 36 tests, with 0 failures (0 unexpected) in 30.907 (30.958) seconds
+Test Case '-[HalloJensUITests.AppTests testDunkelUndRiesigeSchrift]' passed (31.883 seconds).
+Test Case '-[HalloJensUITests.AppTests testEinrichtung]' passed (67.599 seconds).
+Test Case '-[HalloJensUITests.AppTests testGespraechVerlaufUndErinnerung]' passed (56.962 seconds).
+Test Case '-[HalloJensUITests.AppTests testKontingentAufgebraucht]' passed (15.997 seconds).
+Test Case '-[HalloJensUITests.AppTests testTechnikseite]' passed (35.809 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 208.251 (208.260) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 208.251 (208.269) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 208.251 (208.273) seconds
+** TEST EXECUTE SUCCEEDED **

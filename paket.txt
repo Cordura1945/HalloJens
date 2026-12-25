@@ -1,0 +1,76 @@
+{
+  "BuildMachineOSBuild" => "26A434"
+  "CFBundleDevelopmentRegion" => "de"
+  "CFBundleDisplayName" => "HalloJens"
+  "CFBundleExecutable" => "HalloJens"
+  "CFBundleIcons" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+    }
+  }
+  "CFBundleIdentifier" => "de.saager.hallojens"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleLocalizations" => [
+    0 => "de"
+  ]
+  "CFBundleName" => "HalloJens"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleVersion" => "12"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "24A94232"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "27.1"
+  "DTSDKBuild" => "24A94232"
+  "DTSDKName" => "iphoneos27.1"
+  "DTXcode" => "2710"
+  "DTXcodeBuild" => "27A9275"
+  "ITSAppUsesNonExemptEncryption" => false
+  "LSApplicationCategoryType" => "public.app-category.lifestyle"
+  "MinimumOSVersion" => "17.0"
+  "NSAccentColorName" => "AccentColor"
+  "NSMicrophoneUsageDescription" => "Damit du sprechen kannst. Das Mikrofon ist nur während eines Gesprächs an."
+  "UIBackgroundModes" => [
+    0 => "audio"
+  ]
+  "UIDeviceFamily" => [
+    0 => 1
+  ]
+  "UILaunchScreen" => {
+    "UIColorName" => "Start"
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+  ]
+}
+Non-fat file: /Users/runner/work/_temp/HalloJens.xcarchive/Products/Applications/HalloJens.app/HalloJens is architecture: arm64
+Metadata.appintents/version.json
+Metadata.appintents/nlu/nlu.lzfse
+Metadata.appintents/nlu/d1d9057aef0775b10201ec3103a94f29.version
+Metadata.appintents/extract.actionsdata
+AppIcon60x60@2x.png
+Assets.car
+AppIcon76x76@2x~ipad.png
+PrivacyInfo.xcprivacy
+HalloJens
+Info.plist
+PkgInfo
+-rw-r--r--  1 runner  staff  783419 Dec 25 15:54 /Users/runner/work/_temp/ergebnis/HalloJens.ipa
+31897e0c29279478471d6a1835fb35367a592ca580c314dab77c3ee929f05478
