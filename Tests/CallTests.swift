@@ -25,7 +25,7 @@ final class CallTests: XCTestCase {
         return call
     }
 
-    private func expect(_ seconds: Double = 10, _ what: String, line: UInt = #line, until condition: () -> Bool) async {
+    private func expect(_ what: String, within seconds: Double = 10, line: UInt = #line, until condition: () -> Bool) async {
         let end = Date().addingTimeInterval(seconds)
         while Date() < end {
             if condition() { return }
@@ -75,7 +75,7 @@ final class CallTests: XCTestCase {
     func testLive1LaesstSichUnterbrechen() async {
         let call = dial("unterbrechen", preference: .live1Only)
         await expect("KI spricht") { call.isSpeaking }
-        await expect(2, "Rest verworfen") { self.audio.flushes > 0 && !call.isSpeaking }
+        await expect("Rest verworfen", within: 2) { self.audio.flushes > 0 && !call.isSpeaking }
         XCTAssertLessThan(audio.playedLoudFrames, 120, "Von 4 s Sprache darf nur der Anfang zu hören sein")
         call.hangUp()
     }
@@ -83,7 +83,7 @@ final class CallTests: XCTestCase {
     func testDuplexLaesstSichUnterbrechen() async {
         let call = dial("duplexunterbrechen", preference: .duplexOnly)
         await expect("KI spricht") { call.isSpeaking }
-        await expect(3, "KI verstummt") { !call.isSpeaking }
+        await expect("KI verstummt", within: 3) { !call.isSpeaking }
         XCTAssertLessThan(audio.playedLoudFrames, 140, "Von 4 s Sprache darf nur der Anfang zu hören sein")
         call.hangUp()
     }
@@ -91,7 +91,7 @@ final class CallTests: XCTestCase {
     func testDuplexRedetBeiZustimmungWeiter() async {
         let call = dial("weiterreden", preference: .duplexOnly)
         await expect("KI spricht") { call.isSpeaking }
-        await expect(6, "KI fertig") { !call.isSpeaking }
+        await expect("KI fertig", within: 6) { !call.isSpeaking }
         XCTAssertGreaterThan(audio.playedLoudFrames, 165, "Alle 3,5 s müssen zu hören sein")
         call.hangUp()
     }
@@ -125,7 +125,7 @@ final class CallTests: XCTestCase {
 
     func testDauerhafterAbrissEndetVerstaendlich() async {
         let call = dial("tot")
-        await expect(15, "Ende") { call.phase == .ended(.problem(.connectionLost)) }
+        await expect("Ende", within: 15) { call.phase == .ended(.problem(.connectionLost)) }
         XCTAssertFalse(audio.isRunning)
         XCTAssertNotNil(finished)
     }
@@ -184,7 +184,7 @@ final class CallTests: XCTestCase {
         var limits = CallController.Limits()
         limits.connectTimeout = 1
         let call = dial("stumm", limits: limits)
-        await expect(5, "Zeitüberschreitung") { call.phase == .ended(.problem(.offline)) }
+        await expect("Zeitüberschreitung", within: 5) { call.phase == .ended(.problem(.offline)) }
         XCTAssertFalse(audio.isRunning)
     }
 
