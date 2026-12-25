@@ -6,6 +6,11 @@ on:
     branches: [main]
     paths-ignore: ['**.md']
   workflow_dispatch:
+    inputs:
+      rechner:
+        description: Mac bei GitHub. Mit macos-26 ist meist schneller einer frei.
+        type: choice
+        options: ['macos-26', 'xcode-27']
 permissions:
   contents: write
 concurrency:
@@ -14,12 +19,13 @@ concurrency:
 jobs:
   ios:
     name: IPA und Tests
-    runs-on: xcode-27
+    runs-on: ${{ inputs.rechner || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Vorbereiten
         run: |
+          neu=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ "${{ runner.os }}" = macOS ] && [ -n "$neu" ] && ! xcodebuild -version | grep -q "Xcode 27" && sudo xcode-select -s "$neu"
           xcodebuild -version
           which xcodegen || brew install xcodegen
           python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" -q install google-genai==3.12.0 websockets
