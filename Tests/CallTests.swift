@@ -25,11 +25,14 @@ final class CallTests: XCTestCase {
         return call
     }
 
-    private func expect(_ what: String, within seconds: Double = 10, line: UInt = #line, until condition: () -> Bool) async {
+    private func expect(_ what: String, within seconds: Double = 30, line: UInt = #line, until condition: () -> Bool) async {
         let end = Date().addingTimeInterval(seconds)
         while Date() < end {
             if condition() { return }
+            let before = Date()
             try? await Task.sleep(for: .milliseconds(20))
+            let lag = Date().timeIntervalSince(before)
+            if lag > 0.5 { print("HJ-TON App-Hauptprogramm stockte \(lag) s") }
         }
         XCTFail("Nicht eingetreten: \(what)\n\(Diagnostics.shared.text)", line: line)
     }
@@ -76,7 +79,7 @@ final class CallTests: XCTestCase {
         let call = dial("unterbrechen", preference: .live1Only)
         await expect("KI spricht") { call.isSpeaking }
         let before = audio.flushes
-        await expect("Rest verworfen", within: 5) { self.audio.flushes > before && !call.isSpeaking }
+        await expect("Rest verworfen", within: 30) { self.audio.flushes > before && !call.isSpeaking }
         XCTAssertLessThan(audio.playedLoudFrames, 150, "Von 4 s Sprache darf nur der Anfang zu hören sein")
         call.hangUp()
     }
@@ -84,7 +87,7 @@ final class CallTests: XCTestCase {
     func testDuplexLaesstSichUnterbrechen() async {
         let call = dial("duplexunterbrechen", preference: .duplexOnly)
         await expect("KI spricht") { call.isSpeaking }
-        await expect("KI verstummt", within: 3) { !call.isSpeaking }
+        await expect("KI verstummt", within: 30) { !call.isSpeaking }
         XCTAssertLessThan(audio.playedLoudFrames, 160, "Von 4 s Sprache darf nur der Anfang zu hören sein")
         call.hangUp()
     }

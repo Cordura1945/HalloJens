@@ -17,6 +17,8 @@ xcodebuild build-for-testing -project HalloJens.xcodeproj -scheme HalloJens -des
   grep -E "error:" "$RUNNER_TEMP/testbau.log" | sed "s#$GITHUB_WORKSPACE/##" | sort -u | tee "$E/tests.txt"; exit 1; }
 xcrun simctl install "$ID" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/HalloJens.app"
 xcrun simctl privacy "$ID" grant microphone de.saager.hallojens
+# Ein frisch gestarteter Simulator ist erst einmal mit sich selbst beschäftigt.
+for _ in $(seq 18); do L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$L" -lt 6 ] && break; sleep 10; done; echo "Last vor den Tests: $L"
 xcodebuild test-without-building -project HalloJens.xcodeproj -scheme HalloJens -destination "id=$ID" \
   -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
   -parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 180 > "$RUNNER_TEMP/tests.log" 2>&1

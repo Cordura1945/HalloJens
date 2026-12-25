@@ -4,7 +4,7 @@ Jede Nachricht der App wird gegen das offizielle Schema aus Googles Python-Paket
 ebenso jede Antwort. Das Szenario steht im Pfad, z. B. ws://localhost:8765/normal.
 Unter http://localhost:8766/<szenario> steht, was der Server gesehen hat.
 """
-import asyncio, base64, json, math, struct, sys, threading
+import asyncio, base64, json, math, os, struct, sys, threading, time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -184,7 +184,18 @@ class Report(BaseHTTPRequestHandler):
         pass
 
 
+async def watch_lag():
+    """Meldet, wenn der Testrechner selbst stockt. Dann sind langsame Tests kein Fehler der App."""
+    while True:
+        start = time.monotonic()
+        await asyncio.sleep(0.1)
+        lag = time.monotonic() - start - 0.1
+        if lag > 0.5:
+            print(f"Testrechner stockte {lag:.1f} s, Last {os.getloadavg()[0]:.0f}", time.strftime("%H:%M:%S"), flush=True)
+
+
 async def main():
+    asyncio.create_task(watch_lag())
     threading.Thread(target=HTTPServer(("127.0.0.1", 8766), Report).serve_forever, daemon=True).start()
     async with serve(guarded, "127.0.0.1", 8765, process_request=check_key, max_size=None):
         print("bereit", flush=True)
